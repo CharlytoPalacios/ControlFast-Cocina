@@ -1,0 +1,104 @@
+/* Fondo sólido oscuro para resaltar neones y alto contraste */
+.pantalla-fondo {
+    -fx-background-color: #09111D;
+}
+
+/* Título superior con contraste sobre fondo oscuro */
+.titulo-header {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E6F1FF;
+}
+
+/* Recuadro de los pedidos con borde naranja neón */
+.recuadro-pedidos {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: #FF6A00;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 106, 0, 0.35), 10, 0.15, 0, 0);
+}
+
+.recuadro-pedidos > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Tarjetas de Pedido (alto contraste sobre el fondo oscuro) */
+.tarjeta-pedido {
+    -fx-background-color: #142030;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-width: 3px;
+    -fx-padding: 12px;
+}
+
+.tarjeta-verde {
+    -fx-border-color: #2ECC71;
+}
+
+.tarjeta-amarillo {
+    -fx-border-color: #F1C40F;
+}
+
+.tarjeta-rojo {
+    -fx-border-color: #E74C3C;
+}
+
+.texto-id-pedido {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-fill: #FFFFFF;
+}
+
+/* Mesa más blanquecina */
+.texto-mesa {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-fill: #F2F6FA;
+}
+
+.texto-cronometro {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-fill: #2ECC71;
+}
+
+.texto-plato {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-fill: #FFFFFF;
+}
+
+/* Detalles de los pedidos en amarillo */
+.texto-detalle-especificacion {
+    -fx-font-size: 13px;
+    -fx-font-style: italic;
+    -fx-fill: #FFE600;
+}
+
+/* Etiqueta 'Ingresar ID:' en el Footer Inferior */
+.label-ingresar-id {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E6F1FF;
+}
+
+/* Caja de entrada para el ID con acento naranja neón */
+.caja-id-input {
+    -fx-background-color: #142030;
+    -fx-border-color: #FF6A00;
+    -fx-border-width: 2px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-prompt-text-fill: #7B8FA6;
+    -fx-focus-color: #FF851B;
+    -fx-faint-focus-color: rgba(255, 106, 0, 0.30);
+    -fx-effect: dropshadow(gaussian, rgba(255, 106, 0, 0.25), 8, 0.1, 0, 0);
+}
