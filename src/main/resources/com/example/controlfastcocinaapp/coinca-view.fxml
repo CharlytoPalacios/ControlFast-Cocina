@@ -60,16 +60,25 @@
         </HBox>
     </VBox>
 
-    <!-- Mensaje Toast de Alerta Superior (Nuevo Pedido) -->
-    <HBox fx:id="alertaNuevoPedido"
-          alignment="CENTER"
-          visible="false"
+    <!-- Contenedor centrado para que el toast se ajuste al largo del texto -->
+    <HBox alignment="TOP_CENTER"
           mouseTransparent="true"
-          style="-fx-background-color: #1B365D; -fx-background-radius: 6; -fx-padding: 10 24;"
           AnchorPane.topAnchor="18.0"
-          AnchorPane.leftAnchor="460.0"
-          AnchorPane.rightAnchor="460.0">
-        <Label text="NUEVO PEDIDO EN ORDEN"
-               style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;" />
+          AnchorPane.leftAnchor="24.0"
+          AnchorPane.rightAnchor="24.0">
+        <!-- Mensaje Toast de Alerta Superior (Nuevo Pedido) -->
+        <HBox fx:id="alertaNuevoPedido"
+              alignment="CENTER"
+              visible="false"
+              managed="false"
+              mouseTransparent="true"
+              minWidth="320.0"
+              style="-fx-background-color: #1B365D; -fx-background-radius: 6; -fx-padding: 10 24;">
+            <Label text="NUEVO PEDIDO EN ORDEN"
+                   wrapText="true"
+                   textAlignment="CENTER"
+                   style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px;" />
+        </HBox>
     </HBox>
+
 </AnchorPane>

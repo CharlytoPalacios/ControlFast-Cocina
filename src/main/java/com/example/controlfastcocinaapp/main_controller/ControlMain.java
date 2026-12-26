@@ -11,22 +11,26 @@ import javafx.animation.AnimationTimer;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
 
 public class ControlMain {
 
@@ -47,11 +51,24 @@ public class ControlMain {
     private final ServidorCocinaHttp servidorHttp = new ServidorCocinaHttp();
     private final Map<Integer, VBox> mapaTarjetasUI = new HashMap<>();
     private final Object lockPedidos = new Object();
+    private final Queue<String> colaNotificaciones = new ArrayDeque<>();
 
     private AnimationTimer bucleRefresco;
+    private PauseTransition pausaToast;
+    private PauseTransition pausaMensaje;
+    private boolean mostrandoToast = false;
+    private boolean toastManagedInicial = true;
+    private boolean mensajeManagedInicial = true;
 
     @FXML
     public void initialize() {
+        if (alertaNuevoPedido != null) {
+            toastManagedInicial = alertaNuevoPedido.isManaged();
+        }
+        if (lblMensajeValidacion != null) {
+            mensajeManagedInicial = lblMensajeValidacion.isManaged();
+        }
+
         configurarEntradaId();
         configurarFocoYCierre();
         iniciarServidorLan();
@@ -105,6 +122,12 @@ public class ControlMain {
                         if (bucleRefresco != null) {
                             bucleRefresco.stop();
                         }
+                        if (pausaToast != null) {
+                            pausaToast.stop();
+                        }
+                        if (pausaMensaje != null) {
+                            pausaMensaje.stop();
+                        }
                         servidorHttp.detener();
                     });
                 }
@@ -145,7 +168,7 @@ public class ControlMain {
 
         Platform.runLater(() -> {
             dibujarTarjetaPedido(pedido);
-            mostrarToastNuevoPedido();
+            encolarNotificacionNuevoPedido(pedido);
         });
 
         return pedido;
@@ -220,7 +243,10 @@ public class ControlMain {
         }
 
         if (registrado) {
-            Platform.runLater(() -> dibujarTarjetaPedido(pedido));
+            Platform.runLater(() -> {
+                dibujarTarjetaPedido(pedido);
+                encolarNotificacionNuevoPedido(pedido);
+            });
         }
     }
 
@@ -304,30 +330,125 @@ public class ControlMain {
         }
     }
 
+    private void encolarNotificacionNuevoPedido(Pedido pedido) {
+        if (pedido == null) {
+            return;
+        }
+        String mensaje = "Nuevo pedido #" + pedido.getIdPedido()
+                + " | Mesa " + pedido.getNumeroMesa()
+                + " - " + pedido.getNombreProducto();
+        System.out.println(mensaje);
+
+        colaNotificaciones.offer(mensaje);
+        if (!mostrandoToast) {
+            procesarSiguienteNotificacion();
+        }
+    }
+
+    private void procesarSiguienteNotificacion() {
+        String mensaje = colaNotificaciones.poll();
+        if (mensaje == null) {
+            mostrandoToast = false;
+            ocultarToast();
+            return;
+        }
+
+        mostrandoToast = true;
+        mostrarEnToast(mensaje);
+        mostrarMensaje(mensaje, "#FFE600", 3);
+
+        if (pausaToast != null) {
+            pausaToast.stop();
+        }
+        pausaToast = new PauseTransition(Duration.seconds(3));
+        pausaToast.setOnFinished(e -> procesarSiguienteNotificacion());
+        pausaToast.play();
+    }
+
+    private void mostrarEnToast(String mensaje) {
+        if (alertaNuevoPedido == null) {
+            return;
+        }
+        actualizarTextoToast(mensaje);
+        alertaNuevoPedido.setManaged(true);
+        alertaNuevoPedido.setVisible(true);
+        alertaNuevoPedido.setOpacity(1.0);
+        alertaNuevoPedido.toFront();
+    }
+
+    private void ocultarToast() {
+        if (alertaNuevoPedido == null) {
+            return;
+        }
+        alertaNuevoPedido.setVisible(false);
+        if (!toastManagedInicial) {
+            alertaNuevoPedido.setManaged(false);
+        }
+    }
+
+    private void actualizarTextoToast(String mensaje) {
+        Node nodoTexto = buscarUltimoTexto(alertaNuevoPedido);
+        if (nodoTexto instanceof Label) {
+            ((Label) nodoTexto).setText(mensaje);
+            return;
+        }
+        if (nodoTexto instanceof Text) {
+            ((Text) nodoTexto).setText(mensaje);
+            return;
+        }
+
+        Label lblToast = new Label(mensaje);
+        lblToast.setStyle("-fx-text-fill: #FFE600; -fx-font-size: 16px; -fx-font-weight: bold;");
+        alertaNuevoPedido.getChildren().add(lblToast);
+    }
+
+    private Node buscarUltimoTexto(Pane contenedor) {
+        for (int i = contenedor.getChildren().size() - 1; i >= 0; i--) {
+            Node nodo = contenedor.getChildren().get(i);
+            if (nodo instanceof Label || nodo instanceof Text) {
+                return nodo;
+            }
+            if (nodo instanceof Pane) {
+                Node encontrado = buscarUltimoTexto((Pane) nodo);
+                if (encontrado != null) {
+                    return encontrado;
+                }
+            }
+        }
+        return null;
+    }
+
     private void mostrarMensaje(String texto, boolean exito) {
+        String colorHex;
+        if (exito) {
+            colorHex = "#2ECC71";
+        } else {
+            colorHex = "#FF5C5C";
+        }
+        mostrarMensaje(texto, colorHex, 3);
+    }
+
+    private void mostrarMensaje(String texto, String colorHex, int segundos) {
         if (lblMensajeValidacion == null) {
             return;
         }
         lblMensajeValidacion.setText(texto);
-        if (exito) {
-            lblMensajeValidacion.setStyle("-fx-text-fill: #145A32; -fx-font-size: 15px; -fx-font-weight: bold;");
-        } else {
-            lblMensajeValidacion.setStyle("-fx-text-fill: #B03A2E; -fx-font-size: 15px; -fx-font-weight: bold;");
-        }
+        lblMensajeValidacion.setStyle("-fx-text-fill: " + colorHex + "; -fx-font-size: 15px; -fx-font-weight: bold;");
+        lblMensajeValidacion.setManaged(true);
         lblMensajeValidacion.setVisible(true);
+        lblMensajeValidacion.setOpacity(1.0);
+        lblMensajeValidacion.toFront();
 
-        PauseTransition pausa = new PauseTransition(Duration.seconds(3));
-        pausa.setOnFinished(e -> lblMensajeValidacion.setVisible(false));
-        pausa.play();
-    }
-
-    private void mostrarToastNuevoPedido() {
-        if (alertaNuevoPedido == null) {
-            return;
+        if (pausaMensaje != null) {
+            pausaMensaje.stop();
         }
-        alertaNuevoPedido.setVisible(true);
-        PauseTransition pausa = new PauseTransition(Duration.seconds(3));
-        pausa.setOnFinished(e -> alertaNuevoPedido.setVisible(false));
-        pausa.play();
+        pausaMensaje = new PauseTransition(Duration.seconds(segundos));
+        pausaMensaje.setOnFinished(e -> {
+            lblMensajeValidacion.setVisible(false);
+            if (!mensajeManagedInicial) {
+                lblMensajeValidacion.setManaged(false);
+            }
+        });
+        pausaMensaje.play();
     }
 }
